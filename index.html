@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RyA - Panadería</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f6d2a2;
+color:#4d2c19;
+}
+
+header{
+background:#8b4513;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+header h1{
+font-size:50px;
+}
+
+header p{
+font-size:20px;
+margin-top:5px;
+}
+
+.subtitulo{
+font-size:18px;
+margin-top:10px;
+font-weight:bold;
+color:#ffe7c2;
+}
+
+.alerta{
+background:#c40000;
+color:white;
+font-size:24px;
+font-weight:bold;
+text-align:center;
+padding:20px;
+animation:parpadeo 1.5s infinite;
+}
+
+@keyframes parpadeo{
+50%{
+opacity:0.7;
+}
+}
+
+.container{
+width:90%;
+max-width:1200px;
+margin:auto;
+padding:30px 0;
+}
+
+h2{
+text-align:center;
+margin:30px 0;
+font-size:35px;
+color:#8b4513;
+}
+
+.productos{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+
+.card{
+background:#fff5ea;
+border-radius:20px;
+padding:20px;
+box-shadow:0 4px 10px rgba(0,0,0,.2);
+transition:.3s;
+}
+
+.card:hover{
+transform:scale(1.03);
+}
+
+.card h3{
+color:#8b4513;
+margin-bottom:10px;
+}
+
+.card p{
+margin:8px 0;
+font-size:16px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+margin-top:10px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#8b4513;
+color:white;
+font-size:16px;
+cursor:pointer;
+margin-top:10px;
+font-weight:bold;
+}
+
+button:hover{
+background:#6b320c;
+}
+
+#pedido{
+background:white;
+padding:25px;
+border-radius:20px;
+margin-top:40px;
+box-shadow:0 3px 10px rgba(0,0,0,.2);
+}
+
+.item{
+background:#f4e2cc;
+padding:15px;
+margin:10px 0;
+border-radius:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.eliminar{
+background:#b30000;
+width:auto;
+padding:8px 15px;
+}
+
+.toast{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#555;
+color:white;
+padding:15px 25px;
+border-radius:10px;
+display:none;
+font-weight:bold;
+z-index:1000;
+}
+
+.contacto{
+background:#8b4513;
+color:white;
+text-align:center;
+padding:30px;
+margin-top:40px;
+}
+
+.cartel{
+background:#fff3cd;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+font-size:20px;
+font-weight:bold;
+text-align:center;
+color:#8a5a00;
+}
+
+.total-box{
+background:#8b4513;
+color:white;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+text-align:center;
+font-size:28px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>RyA</h1>
+<p>Panadería Artesanal</p>
+
+<div class="subtitulo">
+PRECIOS ESPECIALES PARA NEGOCIOS
+</div>
+
+</header>
+
+<div class="alerta">
+⚠️ LOS PEDIDOS SE ENTREGAN AL DÍA SIGUIENTE. LUEGO POR MENSAJE SE CONFIRMA LA HORA Y EL PAGO.
+</div>
+
+<div class="container">
+
+<h2>Productos</h2>
+
+<div class="productos" id="productos"></div>
+
+<div id="pedido">
+
+<h2>Tu Pedido</h2>
+
+<div id="listaPedido"></div>
+
+<div class="total-box">
+TOTAL: $<span id="total">0</span>
+</div>
+
+<br>
+
+<input type="text" id="nombre" placeholder="Tu nombre">
+
+<input type="text" id="direccion" placeholder="Tu dirección">
+
+<select id="metodoPago">
+<option value="">Método de pago</option>
+<option>Efectivo</option>
+<option>Transferencia</option>
+</select>
+
+<button onclick="finalizarPedido()">
+Finalizar Pedido
+</button>
+
+<div class="cartel">
+🕒 EL HORARIO DE ENTREGA SE ARREGLA POR MENSAJE.
+</div>
+
+</div>
+</div>
+
+<div class="contacto">
+<h2>Contacto</h2>
+<p>📞 WhatsApp: 3515648068</p>
+<p>Panadería RyA</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+const productos = [
+
+{
+nombre:"Pan para Hamburguesas",
+precio:650,
+minimo:1,
+tipo:"unidad"
+},
+
+{
+nombre:"Pan para Choripán",
+precio:750,
+minimo:1,
+tipo:"unidad"
+},
+
+{
+nombre:"Facturas",
+precio:600,
+minimo:1,
+tipo:"unidad"
+},
+
+{
+nombre:"Prepizza Alta",
+precio:1400,
+minimo:1,
+tipo:"unidad"
+},
+
+{
+nombre:"Prepizza Fina",
+precio:1000,
+minimo:1,
+tipo:"unidad"
+},
+
+{
+nombre:"Pan Salvado",
+precioKg:7000,
+tipo:"peso"
+},
+
+{
+nombre:"Pan Salvado con Semillas",
+precioKg:8000,
+tipo:"peso"
+},
+
+{
+nombre:"Pan",
+precioKg:4000,
+tipo:"peso"
+}
+
+];
+
+let carrito=[];
+
+const contenedor=document.getElementById("productos");
+
+productos.forEach((p,i)=>{
+
+let html=`
+<div class="card">
+<h3>${p.nombre}</h3>
+`;
+
+if(p.tipo==="unidad"){
+
+html += `
+<p>$${p.precio.toLocaleString("es-AR")} c/u</p>
+
+<input
+type="number"
+id="cantidad${i}"
+min="${p.minimo}"
+value="${p.minimo}"
+>
+
+<button onclick="agregarUnidad(${i})">
+Agregar al pedido
+</button>
+`;
+
+}else{
+
+html += `
+<p>$${p.precioKg.toLocaleString("es-AR")} el kilo</p>
+
+<select id="peso${i}">
+<option value="0.5">500 gr</option>
+<option value="1">1 Kg</option>
+<option value="2">2 Kg</option>
+<option value="3">3 Kg</option>
+</select>
+
+<button onclick="agregarPeso(${i})">
+Agregar al pedido
+</button>
+`;
+
+}
+
+html += </div>;
+
+contenedor.innerHTML += html;
+
+});
+
+function toast(msg){
+
+const t=document.getElementById("toast");
+
+t.innerText=msg;
+
+t.style.display="block";
+
+setTimeout(()=>{
+t.style.display="none";
+},3000);
+
+}
+
+function agregarUnidad(i){
+
+const p=productos[i];
+
+const cantidad=parseInt(
+document.getElementById(cantidad${i}).value
+);
+
+if(cantidad<p.minimo){
+
+toast(Mínimo ${p.minimo} unidades);
+return;
+
+}
+
+const subtotal=cantidad*p.precio;
+
+carrito.push({
+nombre:p.nombre,
+detalle:${cantidad} unidades,
+precio:subtotal
+});
+
+actualizarPedido();
+
+toast("✅ Producto agregado al carrito");
+
+}
+
+function agregarPeso(i){
+
+const p=productos[i];
+
+const peso=parseFloat(
+document.getElementById(peso${i}).value
+);
+
+const subtotal=peso*p.precioKg;
+
+carrito.push({
+nombre:p.nombre,
+detalle:${peso} Kg,
+precio:subtotal
+});
+
+actualizarPedido();
+
+toast("✅ Producto agregado al carrito");
+
+}
+
+function actualizarPedido(){
+
+const lista=document.getElementById("listaPedido");
+
+lista.innerHTML="";
+
+let total=0;
+
+carrito.forEach((item,index)=>{
+
+total += item.precio;
+
+lista.innerHTML += `
+<div class="item">
+
+<div>
+<b>${item.nombre}</b><br>
+${item.detalle}
+<br>
+$${item.precio.toLocaleString("es-AR")}
+</div>
+
+<button
+class="eliminar"
+onclick="eliminar(${index})">
+❌
+</button>
+
+</div>
+`;
+
+});
+
+document.getElementById("total").innerText=
+total.toLocaleString("es-AR");
+
+}
+
+function eliminar(index){
+
+carrito.splice(index,1);
+
+actualizarPedido();
+
+toast("🗑️ Producto eliminado");
+
+}
+
+function finalizarPedido(){
+
+const nombre=
+document.getElementById("nombre").value;
+
+const direccion=
+document.getElementById("direccion").value;
+
+const metodoPago=
+document.getElementById("metodoPago").value;
+
+if(carrito.length===0){
+
+toast("Agregá productos");
+return;
+
+}
+
+if(nombre===""){
+
+toast("Ingresá tu nombre");
+return;
+
+}
+
+if(direccion===""){
+
+toast("Ingresá tu dirección");
+return;
+
+}
+
+if(metodoPago===""){
+
+toast("Elegí método de pago");
+return;
+
+}
+
+let total=0;
+
+let mensaje=
+Hola RyA, quiero hacer este pedido:%0A%0A;
+
+mensaje +=
+👤 Nombre: ${nombre}%0A;
+
+carrito.forEach(item=>{
+
+total += item.precio;
+
+mensaje +=
+• ${item.nombre} - ${item.detalle} - $${item.precio}%0A;
+
+});
+
+mensaje +=
+%0A🧾 TOTAL: $${total.toLocaleString("es-AR")};
+
+mensaje +=
+%0A📍 Dirección: ${direccion};
+
+mensaje +=
+%0A💳 Método de pago: ${metodoPago};
+
+window.location.href=
+https://wa.me/543515648068?text=${mensaje};
+
+}
+
+</script>
+
+</body>
+</html>
